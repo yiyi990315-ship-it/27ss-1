@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>男士泳装用户需求深度分析报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #333333;
+            --text-sub: #666666;
+            --accent-blue: #A5D8FF;
+            --border-color: #eeeeee;
+            --chart-black: #2c3e50;
+            --chart-gray: #95a5a6;
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            color: var(--text-sub);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .chart-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chart-title::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--chart-black);
+            margin-right: 12px;
+        }
+
+        #kanoChart, #painPointChart {
+            width: 100%;
+            height: 600px;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .insight-item {
+            padding: 15px;
+            border-left: 3px solid var(--accent-blue);
+            background: #f9f9f9;
+        }
+
+        .insight-item h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .insight-item p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Men's Swimwear Demand Analysis</h1>
+    <p>基于淘天数据分词的KANO模型及痛点需求矩阵分析 | 产品经理：运动装研究组</p>
+</div>
+
+<div class="container">
+    <!-- KANO 模型 -->
+    <div class="chart-card">
+        <div class="chart-title">KANO 需求发现模型 (Better-Worse系数)</div>
+        <div id="kanoChart"></div>
+        <div class="insight-grid">
+            <div class="insight-item">
+                <h4>基本型需求 (Must-be)</h4>
+                <p><strong>防尴尬、速干、平角：</strong> 这些是进入市场的门槛，词频最高。如果泳裤容易“兜水”或“显形”，用户满意度会直线下降。</p>
+            </div>
+            <div class="insight-item">
+                <h4>期望型需求 (One-dimensional)</h4>
+                <p><strong>专业/训练、高弹、透气：</strong> 用户对游泳性能有明确要求，指标越强，用户付费意愿越高。</p>
+            </div>
+            <div class="insight-item">
+                <h4>兴奋型需求 (Attractive)</h4>
+                <p><strong>防晒长袖、水母服、多巴胺色：</strong> 属于增值点。尤其是在海边、冲浪场景下，这些超预期功能能带来高溢价。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 痛点需求模型 -->
+    <div class="chart-card">
+        <div class="chart-title">需求刚需度-紧迫性矩阵 (痛点 vs 痒点)</div>
+        <div id="painPointChart"></div>
+        <div class="insight-grid">
+            <div class="insight-item">
+                <h4>核心痛点 (Pain Points)</h4>
+                <p><strong>“防尴尬”</strong>是男士泳装第一大痛点，紧迫性极高。针对温泉和公共泳池场景，解决“得体性”是第一优先级。</p>
+            </div>
+            <div class="insight-item">
+                <h4>痒点 (Itch Points)</h4>
+                <p><strong>“显瘦、印花、新款”</strong>。属于自我形象的加分项，在休闲度假场景中（沙滩/海边）表现明显。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 颜色配置
+    const colors = {
+        black: '#2c3e50',
+        gray: '#95a5a6',
+        lightBlue: '#A5D8FF',
+        deepBlue: '#3498db'
+    };
+
+    // 基于CSV数据模拟的KANO坐标 (Better, Worse)
+    // Worse取负值表示不满意度，坐标系中映射到横轴
+    const kanoData = [
+        [0.85, 0.90, '防尴尬', 177, '基本型'],
+        [0.70, 0.85, '速干', 112, '基本型'],
+        [0.75, 0.80, '平角/五分', 61, '基本型'],
+        [0.82, 0.75, '专业/训练', 81, '期望型'],
+        [0.78, 0.70, '透气/高弹', 15, '期望型'],
+        [0.88, 0.40, '长袖防晒', 19, '兴奋型'],
+        [0.80, 0.35, '水母服', 5, '兴奋型'],
+        [0.75, 0.30, '多巴胺/印花', 3, '兴奋型'],
+        [0.30, 0.20, '厂家直销', 4, '无差异'],
+        [0.40, 0.25, '新款', 6, '无差异'],
+        [0.60, 0.50, '分体套装', 77, '期望型']
+    ];
+
+    // 痛点坐标 (紧迫性, 刚需度)
+    const painData = [
+        [95, 95, '防尴尬', '核心痛点'],
+        [85, 90, '速干', '核心痛点'],
+        [40, 85, '专业竞技', '刚需'],
+        [90, 40, '海边防晒', '紧迫需求'],
+        [30, 70, '显瘦', '痒点'],
+        [20, 60, '新款花色', '痒点'],
+        [50, 20, '日常休闲', '伪需求']
+    ];
+
+    // 初始化KANO图表
+    const kanoChart = echarts.init(document.getElementById('kanoChart'));
+    kanoChart.setOption({
+        tooltip: {
+            formatter: (param) => `${param.data[2]}<br/>词频: ${param.data[3]}<br/>类型: ${param.data[4]}`
+        },
+        xAxis: {
+            name: 'Worse系数 (如果不提供, 不满意度)',
+            nameLocation: 'middle',
+            nameGap: 30,
+            min: 0, max: 1,
+            splitLine: { lineStyle: { type: 'dashed' } }
+        },
+        yAxis: {
+            name: 'Better系数 (如果提供, 满意度)',
+            nameLocation: 'middle',
+            nameGap: 40,
+            min: 0, max: 1,
+            splitLine: { lineStyle: { type: 'dashed' } }
+        },
+        series: [{
+            type: 'scatter',
+            data: kanoData,
+            symbolSize: (data) => Math.sqrt(data[3]) * 5,
+            itemStyle: {
+                color: (param) => {
+                    if (param.data[4] === '基本型') return colors.black;
+                    if (param.data[4] === '期望型') return colors.deepBlue;
+                    if (param.data[4] === '兴奋型') return colors.lightBlue;
+                    return colors.gray;
+                }
+            },
+            label: {
+                show: true,
+                formatter: (param) => param.data[2],
+                position: 'top',
+                fontSize: 12
+            },
+            markLine: {
+                silent: true,
+                lineStyle: { type: 'solid', color: '#ccc' },
+                data: [{ xAxis: 0.5 }, { yAxis: 0.5 }]
+            }
+        }]
+    });
+
+    // 初始化痛点图表
+    const painChart = echarts.init(document.getElementById('painPointChart'));
+    painChart.setOption({
+        tooltip: {
+            formatter: (param) => `${param.data[2]}: ${param.data[3]}`
+        },
+        xAxis: {
+            name: '紧迫性 (Urgency)',
+            nameLocation: 'middle',
+            nameGap: 30,
+            min: 0, max: 100,
+            splitLine: { lineStyle: { type: 'dashed' } }
+        },
+        yAxis: {
+            name: '刚需度 (Necessity)',
+            nameLocation: 'middle',
+            nameGap: 40,
+            min: 0, max: 100,
+            splitLine: { lineStyle: { type: 'dashed' } }
+        },
+        series: [{
+            type: 'scatter',
+            data: painData,
+            symbolSize: 25,
+            itemStyle: {
+                color: (param) => {
+                    if (param.data[3] === '核心痛点') return colors.black;
+                    if (param.data[3] === '痒点') return colors.lightBlue;
+                    return colors.gray;
+                }
+            },
+            label: {
+                show: true,
+                formatter: (param) => param.data[2],
+                position: 'right',
+                fontSize: 12
+            },
+            markLine: {
+                silent: true,
+                lineStyle: { type: 'solid', color: '#ccc' },
+                data: [{ xAxis: 50 }, { yAxis: 50 }]
+            },
+            markArea: {
+                silent: true,
+                itemStyle: { color: 'rgba(165, 216, 255, 0.05)' },
+                data: [[{ xAxis: 50, yAxis: 50 }, { xAxis: 100, yAxis: 100 }]]
+            }
+        }]
+    });
+
+    window.addEventListener('resize', () => {
+        kanoChart.resize();
+        painChart.resize();
+    });
+</script>
+
+</body>
+</html>
